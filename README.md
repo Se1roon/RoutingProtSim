@@ -22,6 +22,8 @@ The React frontend is a pure user interface on top of that API.
 backend/              Go module "routingprotsim"
   cmd/server/         HTTP server entry point
   internal/api/       HTTP handlers (JSON API)
+  internal/topology/  network model: topology, validation, JSON format, graph
+  internal/pq/        priority queues
 frontend/             TypeScript + React + Vite
   src/api/            typed client for the backend API
   src/components/     React components
@@ -31,6 +33,43 @@ docs/                 project documentation
 
 During development the Vite dev server proxies `/api/*` requests to the Go server, so the
 frontend always uses relative URLs.
+
+### Data flow
+
+A network has two representations:
+
+- **`Topology`** – the editable, serializable description used by the editor, files and the API.
+  Routers and links are referred to by stable IDs.
+- **`Graph`** – a compact, read-only structure built from a valid topology and used by the
+  algorithms. Routers and links are addressed by dense indices `0..n-1`, adjacency is stored in
+  compressed sparse row (CSR) form and link costs are precomputed.
+
+```
+      Editor               Generator              JSON file
+       │                     │                     │ Decode()
+       └─────────────────────┼─────────────────────┘
+                             ▼
+                ┌─────────────────────────┐
+                │        Topology         │  Router{ID, Name, X, Y}
+                │  (editing, JSON, API)   │  Link{ID, A, B, BandwidthKbps, DelayUs, Cost}
+                └─────────────────────────┘
+                             │  NewGraph()  ── Validate() first ──► *ValidationError
+                             ▼                                      (list of Issues → the editor
+                ┌─────────────────────────┐                          highlights the elements)
+                │          Graph          │  indices 0..n-1, CSR adjacency,
+                │       (read-only)       │  Edge{To, Link, Cost}
+                └─────────────────────────┘
+                   │                    │
+                   ▼                    ▼
+              Dijkstra              Simulator
+       + pq.IndexedMinHeap          per-router state in slices
+                   │
+                   ▼
+       result in indices ──► mapped back to IDs ──► JSON to the frontend
+```
+
+IDs are used at the boundary (API, files, editor) and indices inside the algorithms; the
+translation happens only at that boundary (`Graph.RouterIndex(id)` / `Graph.Router(i).ID`).
 
 ## Requirements
 
