@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "triangle",
+  "referenceBandwidthKbps": 100000,
+  "routers": [
+    {
+      "id": 1,
+      "name": "R1",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 2,
+      "name": "R2",
+      "x": 100,
+      "y": 0
+    },
+    {
+      "id": 3,
+      "name": "R3",
+      "x": 50,
+      "y": 80
+    }
+  ],
+  "links": [
+    {
+      "id": 1,
+      "a": 1,
+      "b": 2,
+      "bandwidthKbps": 100000,
+      "delayUs": 1000,
+      "cost": 0
+    },
+    {
+      "id": 2,
+      "a": 2,
+      "b": 3,
+      "bandwidthKbps": 10000,
+      "delayUs": 500,
+      "cost": 5
+    },
+    {
+      "id": 3,
+      "a": 3,
+      "b": 1,
+      "bandwidthKbps": 1000000,
+      "delayUs": 0,
+      "cost": 0
+    }
+  ]
+}
