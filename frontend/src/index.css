@@ -1,0 +1,108 @@
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #334155;
+  --text-strong: #0f172a;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --ok: #16a34a;
+  --error: #dc2626;
+
+  font: 14px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* ---------- App layout ---------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app__header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 16px;
+  height: 48px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.app__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.app__tabs {
+  display: flex;
+  align-self: stretch;
+  flex: 1;
+}
+
+.app__tab {
+  padding: 0 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.app__tab:hover {
+  color: var(--text-strong);
+}
+
+.app__tab--active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.app__main {
+  flex: 1;
+  overflow: hidden;
+}
+
+.placeholder {
+  margin: 32px;
+  color: var(--text-muted);
+}
+
+/* ---------- Backend status indicator ---------- */
+
+.backend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.backend-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.backend-status--online .backend-status__dot {
+  background: var(--ok);
+}
+
+.backend-status--offline .backend-status__dot {
+  background: var(--error);
+}
