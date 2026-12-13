@@ -11,6 +11,7 @@ import (
 func NewHandler(logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", handleHealth)
+	mux.HandleFunc("POST /api/spf", handleSPF)
 	return logRequests(logger, mux)
 }
 
