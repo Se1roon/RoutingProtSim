@@ -65,6 +65,11 @@ func newTree(n, source int) *Tree {
 //
 // Complexity: O((V + E) log V)
 func Compute(g *topology.Graph, source int) *Tree {
+	return run(g, source, nil)
+}
+
+// run is the algorithm shared by Compute and Trace. If tr is nil, no steps are recorded.
+func run(g *topology.Graph, source int, tr *tracer) *Tree {
 	n := g.NumRouters()
 	if source < 0 || source >= n {
 		panic(fmt.Sprintf("spf: source %d out of range [0, %d)", source, n))
@@ -73,26 +78,34 @@ func Compute(g *topology.Graph, source int) *Tree {
 	t := newTree(n, source)
 	settled := make([]bool, n) // routers whose distance is final
 	queue := pq.NewIndexedMinHeap[int64](n)
+	tr.attach(queue)
+
 	queue.Push(source, 0)
+	tr.record(Step{Kind: StepStart, Router: source, Neighbor: None, Link: None})
 
 	for queue.Len() > 0 {
 		u, du := queue.Pop()
 		settled[u] = true
 		t.Order = append(t.Order, u)
+		tr.record(Step{Kind: StepSelect, Router: u, Neighbor: None, Link: None, Distance: du})
 
 		for _, e := range g.Neighbors(u) {
 			v := e.To
-			if settled[v] {
-				continue
-			}
 			alt := du + int64(e.Cost)
+			step := Step{
+				Router: u, Neighbor: v, Link: e.Link, Distance: alt,
+				PreviousDistance: t.Dist[v], PreviousParent: t.Parent[v],
+			}
+
 			switch {
+			case settled[v]:
+				step.Kind = StepSkip
 			case alt < t.Dist[v]:
-				// Shorter path found: v is either discovered for the first time or its
-				// tentative distance decreases (decrease-key).
 				if t.Dist[v] == Infinity {
+					step.Kind = StepDiscover
 					queue.Push(v, alt)
 				} else {
+					step.Kind = StepDecrease
 					queue.Update(v, alt)
 				}
 				t.Dist[v] = alt
@@ -100,10 +113,18 @@ func Compute(g *topology.Graph, source int) *Tree {
 				t.ParentLink[v] = e.Link
 			case alt == t.Dist[v] && u < t.Parent[v]:
 				// Equal-cost path through a predecessor with a lower ID: it wins the tie.
+				step.Kind = StepTieWin
 				t.Parent[v] = u
 				t.ParentLink[v] = e.Link
+			case alt == t.Dist[v]:
+				step.Kind = StepTieLose
+			default:
+				step.Kind = StepNoImprove
 			}
+			tr.record(step)
 		}
 	}
+
+	tr.record(Step{Kind: StepDone, Router: None, Neighbor: None, Link: None})
 	return t
 }
