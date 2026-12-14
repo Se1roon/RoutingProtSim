@@ -134,7 +134,12 @@ func circleRadius(n int) float64 {
 // onCircle returns the position of the i-th of n routers evenly spaced on a circle of the given
 // radius, starting at the top and going clockwise, with the circle's bounding box at the margin.
 func onCircle(i, n int, radius float64) (x, y float64) {
-	angle := 2*math.Pi*float64(i)/float64(n) - math.Pi/2
-	center := margin + radius
+	return pointOnCircle(float64(i)/float64(n), radius, margin+radius)
+}
+
+// pointOnCircle returns the point at the given fraction of a full turn (0 = top, clockwise) on
+// a circle centred at (center, center).
+func pointOnCircle(fraction, radius, center float64) (x, y float64) {
+	angle := 2*math.Pi*fraction - math.Pi/2
 	return center + radius*math.Cos(angle), center + radius*math.Sin(angle)
 }
