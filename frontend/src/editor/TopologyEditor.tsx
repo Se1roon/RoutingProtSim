@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import type { RouterId } from '../model/topology'
 import { EditorCanvas } from './EditorCanvas'
 import { editorReducer, initialEditorState } from './editorState'
+import { PropertiesPanel } from './PropertiesPanel'
 import { Toolbar } from './Toolbar'
 import { type Tool, TOOLS } from './tools'
 import './editor.css'
@@ -63,6 +64,7 @@ export function TopologyEditor() {
         pendingLink={pendingLink}
         onPendingLinkChange={setPendingLink}
       />
+      <PropertiesPanel state={state} dispatch={dispatch} />
       <footer className="editor__status">
         <span>
           {state.topology.routers.length} routers · {state.topology.links.length} links
