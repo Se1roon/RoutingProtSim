@@ -1,0 +1,209 @@
+.editor {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.toolbar__button:hover {
+  border-color: var(--accent);
+}
+
+.toolbar__button--active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.toolbar__key {
+  font: 11px/1 ui-monospace, Consolas, monospace;
+  opacity: 0.7;
+}
+
+/* ---------- Canvas ---------- */
+
+.canvas {
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.canvas__svg--add-router {
+  cursor: crosshair;
+}
+
+.canvas__svg--add-link,
+.canvas__svg--delete {
+  cursor: pointer;
+}
+
+.canvas__grid-dot {
+  fill: #cbd5e1;
+}
+
+.canvas__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.canvas__controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.canvas__controls button {
+  min-width: 32px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.canvas__zoom {
+  min-width: 44px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* ---------- Routers ---------- */
+
+.router {
+  cursor: pointer;
+}
+
+.canvas__svg--select .router {
+  cursor: move;
+}
+
+.router__body {
+  fill: #dbeafe;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.router__label {
+  fill: var(--text-strong);
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+}
+
+.router--selected .router__body {
+  fill: var(--accent);
+  stroke-width: 3;
+}
+
+.router--pending .router__body {
+  fill: #fef3c7;
+  stroke: #d97706;
+  stroke-width: 3;
+}
+
+.canvas__svg--delete .router:hover .router__body {
+  fill: #fee2e2;
+  stroke: var(--error);
+}
+
+/* ---------- Links ---------- */
+
+.link {
+  cursor: pointer;
+}
+
+.link__hit {
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.link__line {
+  stroke: #64748b;
+  stroke-width: 2;
+}
+
+.link__label {
+  fill: var(--text);
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+}
+
+.link--selected .link__line {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.canvas__svg--delete .link:hover .link__line {
+  stroke: var(--error);
+}
+
+.link--pending {
+  stroke: #d97706;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+
+/* ---------- Status bar ---------- */
+
+.editor__status {
+  display: flex;
+  gap: 16px;
+  padding: 4px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.editor__hint {
+  margin-left: auto;
+}

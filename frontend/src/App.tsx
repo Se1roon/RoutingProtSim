@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BackendStatus } from './components/BackendStatus'
+import { TopologyEditor } from './editor/TopologyEditor'
 
 type Panel = 'editor' | 'simulator'
 
@@ -31,11 +32,11 @@ function App() {
       </header>
 
       <main className="app__main">
-        {panel === 'editor' ? (
-          <p className="placeholder">Topology editor – coming soon.</p>
-        ) : (
-          <p className="placeholder">Large-scale protocol simulator – coming soon.</p>
-        )}
+        {/* Kept mounted while hidden, so the drawn topology survives switching tabs. */}
+        <div className="app__panel" hidden={panel !== 'editor'}>
+          <TopologyEditor />
+        </div>
+        {panel === 'simulator' && <p className="placeholder">Large-scale protocol simulator – coming soon.</p>}
       </main>
     </div>
   )
