@@ -31,5 +31,6 @@ Invoke-Step 'go vet' 'backend' { go vet ./... }
 Invoke-Step 'go test' 'backend' { go test ./... }
 Invoke-Step 'frontend lint' 'frontend' { npm run lint }
 Invoke-Step 'frontend typecheck' 'frontend' { npm run typecheck }
+Invoke-Step 'frontend test' 'frontend' { npm test }
 
 Write-Host 'All checks passed.' -ForegroundColor Green

@@ -102,5 +102,5 @@ Run all formatting checks, linters and tests before committing:
 .\scripts\check.ps1
 ```
 
-This runs `gofmt`, `go vet`, `go test` for the backend and `oxlint` + TypeScript type checking
-for the frontend.
+This runs `gofmt`, `go vet`, `go test` for the backend and `oxlint`, TypeScript type checking
+and Vitest unit tests (`npm test`) for the frontend.
