@@ -86,10 +86,13 @@ func newBuilder(name string, opts Options) (*builder, error) {
 	}, nil
 }
 
-// addRouter adds a router at the given position and returns its ID (1, 2, 3, ...).
+// addRouter adds a router at the given position, rounded to whole canvas units, and returns its
+// ID (1, 2, 3, ...).
 func (b *builder) addRouter(x, y float64) topology.RouterID {
 	id := topology.RouterID(len(b.topo.Routers) + 1)
-	b.topo.Routers = append(b.topo.Routers, topology.Router{ID: id, Name: fmt.Sprintf("R%d", id), X: x, Y: y})
+	b.topo.Routers = append(b.topo.Routers, topology.Router{
+		ID: id, Name: fmt.Sprintf("R%d", id), X: math.Round(x), Y: math.Round(y),
+	})
 	return id
 }
 
