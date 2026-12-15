@@ -473,3 +473,37 @@
   line-height: 1;
   cursor: pointer;
 }
+
+/* ---------- Dialog ---------- */
+
+.dialog {
+  width: min(380px, calc(100vw - 32px));
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.2);
+}
+
+.dialog::backdrop {
+  background: rgb(15 23 42 / 0.35);
+}
+
+.dialog__title {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--text-strong);
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.toolbar__button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

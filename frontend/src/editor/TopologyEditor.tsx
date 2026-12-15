@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useReducer, useRef, useState } from 'react
 import { ApiError, validateTopology } from '../api/client'
 import { emptyTopology, type RouterId, type Topology } from '../model/topology'
 import { EditorCanvas } from './EditorCanvas'
+import { GenerateDialog } from './GenerateDialog'
 import { editorReducer, initialEditorState } from './editorState'
 import { downloadTopology, parseTopologyFile } from './fileIO'
 import { type Notice, NoticeBanner } from './NoticeBanner'
@@ -24,6 +25,7 @@ export function TopologyEditor() {
   const [notice, setNotice] = useState<Notice | null>(null)
   // Incremented to make the canvas fit the view to the topology.
   const [fitSignal, setFitSignal] = useState(0)
+  const [generateOpen, setGenerateOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -43,6 +45,17 @@ export function TopologyEditor() {
     if ((routers.length > 0 || links.length > 0) && !window.confirm('Discard the current topology?')) return
     load(emptyTopology())
     setNotice(null)
+  }
+
+  const onGenerated = (topology: Topology) => {
+    const { routers, links } = state.topology
+    if ((routers.length > 0 || links.length > 0) && !window.confirm('Replace the current topology?')) return
+    load(topology)
+    setGenerateOpen(false)
+    setNotice({
+      kind: 'info',
+      text: `Generated ${topology.name}: ${topology.routers.length} routers, ${topology.links.length} links.`,
+    })
   }
 
   const save = () => downloadTopology(state.topology)
@@ -77,7 +90,7 @@ export function TopologyEditor() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       // offsetParent is null while the editor tab is hidden.
-      if (rootRef.current?.offsetParent === null) return
+      if (rootRef.current?.offsetParent === null || generateOpen) return
 
       if ((e.ctrlKey || e.metaKey) && !e.altKey && ['s', 'o'].includes(e.key.toLowerCase())) {
         e.preventDefault()
@@ -104,7 +117,7 @@ export function TopologyEditor() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [pendingLink, state.selection, state.topology])
+  }, [generateOpen, pendingLink, state.selection, state.topology])
 
   const hint =
     pendingLink !== null
@@ -113,7 +126,15 @@ export function TopologyEditor() {
 
   return (
     <div className="editor" ref={rootRef}>
-      <Toolbar tool={tool} onToolChange={changeTool} onNew={newTopology} onOpen={open} onSave={save} />
+      <Toolbar
+        tool={tool}
+        onToolChange={changeTool}
+        onNew={newTopology}
+        onGenerate={() => setGenerateOpen(true)}
+        onOpen={open}
+        onSave={save}
+      />
+      <GenerateDialog open={generateOpen} onClose={() => setGenerateOpen(false)} onGenerated={onGenerated} />
       <input ref={fileInputRef} type="file" accept=".json,application/json" hidden onChange={onFileChosen} />
       <EditorCanvas
         state={state}
