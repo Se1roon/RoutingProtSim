@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emptyTopology } from '../model/topology'
-import { ApiError, computeSpf, generateTopology } from './client'
+import { ApiError, computeSpf, generateTopology, validateTopology } from './client'
 
 function mockFetch(status: number, body: unknown) {
   const fetchMock = vi.fn().mockResolvedValue(
@@ -55,5 +55,17 @@ describe('errors', () => {
     const err = await generateTopology({ kind: 'ring', routers: 5 }).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ApiError)
     expect(err).toMatchObject({ status: 502, issues: [] })
+  })
+})
+
+describe('validateTopology', () => {
+  it('posts the topology as the request body', async () => {
+    const fetchMock = mockFetch(200, { valid: true, connected: false })
+    const topology = emptyTopology()
+
+    await expect(validateTopology(topology)).resolves.toEqual({ valid: true, connected: false })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/topology/validate')
+    expect(JSON.parse(init.body)).toEqual(topology)
   })
 })

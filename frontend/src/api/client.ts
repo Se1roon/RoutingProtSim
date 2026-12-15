@@ -133,3 +133,18 @@ export interface GenerateSpec {
 export function generateTopology(spec: GenerateSpec, signal?: AbortSignal): Promise<Topology> {
   return post<Topology>('/topology/generate', spec, signal)
 }
+
+// ---------- POST /api/topology/validate ----------
+
+export interface ValidateResult {
+  valid: boolean
+  connected: boolean
+}
+
+/**
+ * Validates a topology, e.g. one read from a file. Resolves for a valid topology; rejects with an
+ * ApiError carrying the issues (status 422) for an invalid one.
+ */
+export function validateTopology(topology: unknown, signal?: AbortSignal): Promise<ValidateResult> {
+  return post<ValidateResult>('/topology/validate', topology, signal)
+}
