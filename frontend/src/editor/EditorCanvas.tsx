@@ -19,9 +19,18 @@ interface EditorCanvasProps {
   /** First router of a link being drawn with the add-link tool. */
   pendingLink: RouterId | null
   onPendingLinkChange: (id: RouterId | null) => void
+  /** Fits the view to the topology whenever this number changes (e.g. after loading a file). */
+  fitSignal: number
 }
 
-export function EditorCanvas({ state, dispatch, tool, pendingLink, onPendingLinkChange }: EditorCanvasProps) {
+export function EditorCanvas({
+  state,
+  dispatch,
+  tool,
+  pendingLink,
+  onPendingLinkChange,
+  fitSignal,
+}: EditorCanvasProps) {
   const { topology, selection } = state
   const svgRef = useRef<SVGSVGElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -66,6 +75,15 @@ export function EditorCanvas({ state, dispatch, tool, pendingLink, onPendingLink
     const rect = svgRef.current!.getBoundingClientRect()
     setViewport(fitToView(topology.routers, rect.width, rect.height))
   }
+
+  // Fit once per new fitSignal value, not on every later topology change.
+  const handledFitSignal = useRef(0)
+  useEffect(() => {
+    if (fitSignal === handledFitSignal.current) return
+    handledFitSignal.current = fitSignal
+    const rect = svgRef.current!.getBoundingClientRect()
+    setViewport(fitToView(topology.routers, rect.width, rect.height))
+  }, [fitSignal, topology.routers])
 
   const onBackgroundPointerDown = (e: PointerEvent) => {
     if (e.button === 1) return startPan(e)
