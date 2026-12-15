@@ -13,6 +13,7 @@ func NewHandler(logger *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /api/health", handleHealth)
 	mux.HandleFunc("POST /api/spf", handleSPF)
 	mux.HandleFunc("POST /api/topology/generate", handleGenerate)
+	mux.HandleFunc("POST /api/topology/validate", handleValidate)
 	return logRequests(logger, mux)
 }
 
